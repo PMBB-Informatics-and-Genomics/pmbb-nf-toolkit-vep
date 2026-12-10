@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep/actions/workflows/ci.yml/badge.svg)](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep)](https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep/releases)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25072356.svg)](https://doi.org/10.5281/zenodo.25072356)
 
 ## Overview
 
@@ -168,7 +169,7 @@ nextflow drop PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep
 
 ## Citation
 
-Cite the repository URL and release tag; see [CITATION.cff](CITATION.cff). Also cite Ensembl VEP (McLaren et al., Genome Biology 2016) and the plugins and data sources you enable.
+Cite the DOI [10.5281/zenodo.25072356](https://doi.org/10.5281/zenodo.25072356) (it covers all versions; each release also has its own DOI on Zenodo); see [CITATION.cff](CITATION.cff). Also cite Ensembl VEP (McLaren et al., Genome Biology 2016) and the plugins and data sources you enable.
 
 ## Changelog
 
