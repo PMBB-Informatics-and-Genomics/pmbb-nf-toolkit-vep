@@ -1,0 +1,11 @@
+[
+  {"path": "results_byChunk_byPlugin/<input_prefix><chunk>.<plugin>.tsv", "format": "tsv", "columns": ["#Uploaded_variation", "Location", "Allele", "Gene", "Feature", "Feature_type", "Consequence", "cDNA_position", "CDS_position", "Protein_position", "Amino_acids", "Codons", "Existing_variation", "<the plugin's own columns>"], "when": "every enabled plugin and chunk (raw VEP --tab output, ## header lines included)"},
+  {"path": "results_byChunk/<input_prefix><chunk>.vep_annotations.tsv", "format": "tsv", "columns": ["#Uploaded_variation", "Location", "Allele", "Gene", "Feature", "Feature_type", "Consequence", "cDNA_position", "CDS_position", "Protein_position", "Amino_acids", "Codons", "Existing_variation", "HGVSc", "HGVSp", "<every extra column of every plugin, sorted by name>", "variant_feature"], "when": "every chunk"},
+  {"path": "results_byBatch/<batch>.vep_annotations.tsv", "format": "tsv", "columns": ["#Uploaded_variation", "Location", "Allele", "Gene", "Feature", "Feature_type", "Consequence", "cDNA_position", "CDS_position", "Protein_position", "Amino_acids", "Codons", "Existing_variation", "HGVSc", "HGVSp", "chromosome", "bp_location", "<every extra column of every plugin, sorted by name>", "variant_feature"], "when": "every batch (batches_file, or one batch per chunk)"},
+  {"path": "results_byBatch_groupFiles/<batch>.brava_annotations.tsv", "format": "tsv", "columns": ["Uploaded_variation", "Gene", "SYMBOL", "annotation", "gnomADe_AF", "LoF", "Consequence", "REVEL_score", "CADD_PHRED", "spliceai_ds", "SpliceAI_pred"], "when": "make_group_files (score columns only when their plugin ran)"},
+  {"path": "results_byBatch_groupFiles/<batch>.saige_group_file.txt", "format": "txt", "columns": ["<gene>", "var|anno", "<variant IDs or BRaVa labels, tab-separated>"], "when": "make_group_files (SAIGE group file, no header)"},
+  {"path": "results_byBatch_groupFiles/<batch>.dropped_genes.txt", "format": "txt", "columns": null, "when": "make_group_files (gene IDs with no MANE Select or canonical row, one per line)"},
+  {"path": "manifest.json", "format": "json", "columns": null, "when": "every successful run (I/O standard v0 run manifest)"},
+  {"path": "pipeline_report.html", "format": "html", "columns": null, "when": "every run"},
+  {"path": "pipeline_timeline.html", "format": "html", "columns": null, "when": "every run"}
+]

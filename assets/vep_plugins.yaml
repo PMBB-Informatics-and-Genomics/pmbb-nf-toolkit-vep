@@ -1,0 +1,109 @@
+# VEP plugins config (--plugins_config_file). Copy this file, enable what you need and set
+# the data paths.
+#
+# plugins: each enabled plugin is a separate VEP run per chunk; the runs are joined per chunk
+#   afterwards. The order here is the precedence for columns that several runs share (the first
+#   non-missing value wins), unless column_sources picks one.
+#   command:   VEP options for this run. ${NAME} placeholders are filled from files: and variables:.
+#   files:     data files the plugin reads. Each is staged into the task (so it works with Docker
+#              and Singularity) and ${NAME} becomes its staged path. Give a list to stage index
+#              files next to the data file: the first entry is the one ${NAME} points at.
+#              Paths are local (relative paths resolve against the launch directory) or URLs.
+#   variables: plain strings substituted into command (field lists, options).
+#
+# Plugin code: the image ships VEP_plugins release/113 (CADD, dbNSFP, SpliceAI, gnomADc,
+# AlphaMissense, ...) and LOFTEE (grch38 branch) in /opt/loftee.
+plugins:
+  alphamissense:
+    enabled: false
+    command: "--plugin AlphaMissense,file=${AM_PATH}"
+    files:
+      AM_PATH: [vep_data/alpha_missense/AlphaMissense_hg38.tsv.gz, vep_data/alpha_missense/AlphaMissense_hg38.tsv.gz.tbi]
+  cadd:
+    enabled: false
+    command: "--plugin CADD,snv=${CADD_SNV},indels=${CADD_INDELS}"
+    files:
+      CADD_SNV: [vep_data/CADD_GRCh38/whole_genome_SNVs.tsv.gz, vep_data/CADD_GRCh38/whole_genome_SNVs.tsv.gz.tbi]
+      CADD_INDELS: [vep_data/CADD_GRCh38/gnomad.genomes.r4.0.indel.tsv.gz, vep_data/CADD_GRCh38/gnomad.genomes.r4.0.indel.tsv.gz.tbi]
+  clinvar:
+    enabled: false
+    command: "--custom file=${CV_PATH},short_name=ClinVar,format=vcf,type=exact,fields=${CV_FIELDS}"
+    files:
+      CV_PATH: [vep_data/clinvar_GRCh38/clinvar.vcf.gz, vep_data/clinvar_GRCh38/clinvar.vcf.gz.tbi]
+    variables:
+      CV_FIELDS: "CLNSIG%CLNREVSTAT%CLNDN"
+  dbnsfp:
+    enabled: false
+    command: "--plugin dbNSFP,${DBNSFP_PATH},${DBNSFP_FEATURES}"
+    files:
+      DBNSFP_PATH: [vep_data/dbNSFP4.9a/dbNSFP4.9a_grch38.gz, vep_data/dbNSFP4.9a/dbNSFP4.9a_grch38.gz.tbi]
+    variables:
+      DBNSFP_FEATURES: "Ensembl_transcriptid,Uniprot_acc,VEP_canonical,LRT_pred,SIFT_pred,MutationTaster_pred,Polyphen2_HDIV_pred,Polyphen2_HVAR_pred,REVEL_score"
+  gnomad:
+    enabled: false
+    command: "--plugin gnomADc,${GNOMAD_FILE}"
+    files:
+      GNOMAD_FILE: [vep_data/gnomad/gnomad.ch.exomesv4.tabbed.tsv.gz, vep_data/gnomad/gnomad.ch.exomesv4.tabbed.tsv.gz.tbi]
+  loftee:
+    enabled: false
+    command: "--dir_plugins /opt/loftee --plugin LoF,loftee_path:/opt/loftee,human_ancestor_fa:${LOF_ANC},conservation_file:${LOF_SQL},gerp_bigwig:${LOF_CON}"
+    files:
+      LOF_ANC: [vep_data/loftee_db_GRCh38/human_ancestor.fa.gz, vep_data/loftee_db_GRCh38/human_ancestor.fa.gz.fai, vep_data/loftee_db_GRCh38/human_ancestor.fa.gz.gzi]
+      LOF_SQL: vep_data/loftee_db_GRCh38/loftee.sql
+      LOF_CON: vep_data/loftee_db_GRCh38/gerp_conservation_scores.homo_sapiens.GRCh38.bw
+  spliceai:
+    enabled: false
+    command: "--plugin SpliceAI,snv=${SNV_PATH},indel=${INDEL_PATH}"
+    files:
+      SNV_PATH: [vep_data/spliceai/spliceai_scores.raw.snv.hg38.vcf.gz, vep_data/spliceai/spliceai_scores.raw.snv.hg38.vcf.gz.tbi]
+      INDEL_PATH: [vep_data/spliceai/spliceai_scores.raw.indel.hg38.vcf.gz, vep_data/spliceai/spliceai_scores.raw.indel.hg38.vcf.gz.tbi]
+  everything:
+    enabled: true
+    command: "--everything"
+
+# column_sources: optional {column: plugin} map choosing which plugin's copy of a shared column
+# is kept (otherwise the first non-missing value in plugin order wins).
+# column_sources:
+#   Existing_variation: everything
+
+# group_files: rules for --make_group_files. Every key is optional; the values below are the
+# defaults. Group files need the columns from everything (MANE_SELECT, CANONICAL, BIOTYPE,
+# SYMBOL, gnomADe_AF), loftee (LoF), dbnsfp (REVEL_score), cadd (CADD_PHRED) and spliceai
+# (SpliceAI_pred); a missing score column only means its rule never matches.
+group_files:
+  # columns
+  variant_col: "#Uploaded_variation"
+  gene_col: "Gene"
+  symbol_col: "SYMBOL"
+  consequence_col: "Consequence"
+  mane_col: "MANE_SELECT"
+  canonical_col: "CANONICAL"
+  biotype_col: "BIOTYPE"
+  lof_col: "LoF"
+  gnomad_af_col: "gnomADe_AF"
+  cadd_col: "CADD_PHRED"
+  cadd_raw_col: "CADD_RAW"
+  revel_col: "REVEL_score"
+  spliceai_pred_col: "SpliceAI_pred"
+  # transcript rows: mane_or_canonical (MANE Select, else canonical), mane, or any
+  transcripts: mane_or_canonical
+  canonical_value: "YES"
+  biotypes: [protein_coding]                 # [] = any biotype
+  # LOFTEE calls
+  lof_values: [HC]                           # -> pLoF
+  damaging_missense_lof_values: [LC]         # -> damaging_missense
+  # consequence terms (substring match)
+  synonymous_consequences: [synonymous_variant]
+  missense_consequences: [missense_variant, start_lost, stop_lost, inframe_insertion, inframe_deletion]
+  splice_term: "splice_"
+  # thresholds
+  revel_threshold: 0.773
+  cadd_threshold: 28.1
+  gnomad_af_threshold: 0.01
+  spliceai_threshold: 0.2                    # fallback for the three SpliceAI cutoffs below
+  # synonymous_max_spliceai: 0.2             # synonymous only below this (or no score)
+  # damaging_missense_min_spliceai: 0.2      # missense-type with SpliceAI >= this is damaging
+  # min_splice_only_spliceai: 0.2            # splice-only HC calls are pLoF only at >= this
+  # SpliceAI_pred layout ('|'-separated) and the fields whose max is the score
+  spliceai_fields: [symbol, DS_AG, DS_AL, DS_DG, DS_DL, DP_AG, DP_AL, DP_DG, DP_DL]
+  spliceai_scores: [DS_AG, DS_AL, DS_DG, DS_DL]

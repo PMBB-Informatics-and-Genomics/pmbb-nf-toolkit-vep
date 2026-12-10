@@ -1,0 +1,8 @@
+display_name: VEP
+category: annotation   # phenotyping | association | meta-analysis | prs | annotation | heritability | post-gwas
+description: Ensembl VEP 113 with plugins, run per chunk and plugin, merged per batch, plus BRaVa annotations and SAIGE group files.
+image: pennbiobank/vep
+platforms_tested: [local-docker]
+io_standard: v0
+doi: null
+zenodo_concept_id: null

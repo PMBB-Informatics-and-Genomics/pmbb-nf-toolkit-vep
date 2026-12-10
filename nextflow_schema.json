@@ -1,0 +1,147 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep/main/nextflow_schema.json",
+    "title": "pmbb-nf-toolkit-vep parameters",
+    "description": "Ensembl VEP annotation with plugins, combined per chunk and batch, plus BRaVa annotations and SAIGE group files.",
+    "type": "object",
+    "$defs": {
+        "input_options": {
+            "title": "Input",
+            "type": "object",
+            "description": "Sites VCFs split into chunks (e.g. one per chromosome). The file for chunk C is input_directory/input_prefix + C + input_suffix.",
+            "required": [
+                "input_directory",
+                "chunks_file"
+            ],
+            "properties": {
+                "input_directory": {
+                    "type": "string",
+                    "description": "Directory (or URL) holding the input VCFs."
+                },
+                "input_prefix": {
+                    "type": "string",
+                    "description": "File name before the chunk name, e.g. chromosome_ for chromosome_1.info.vcf.gz. Also the prefix of every per-chunk output.",
+                    "default": "chromosome_"
+                },
+                "input_suffix": {
+                    "type": "string",
+                    "description": "File name after the chunk name.",
+                    "default": ".info.vcf.gz"
+                },
+                "chunks_file": {
+                    "type": "string",
+                    "description": "Text file with one chunk name per line (e.g. 1, 2, ... 22). Blank lines and lines starting with # are skipped.",
+                    "format": "file-path"
+                },
+                "batches_file": {
+                    "type": "string",
+                    "description": "Tab-separated batch<TAB>chunk, one row per chunk, no header: chunks of a batch are merged into results_byBatch/<batch>.vep_annotations.tsv. Default: one batch per chunk, named by the chunk.",
+                    "format": "file-path"
+                }
+            }
+        },
+        "vep_options": {
+            "title": "VEP",
+            "type": "object",
+            "description": "Cache, reference and plugins. VEP runs offline from the cache with --hgvs and --tab.",
+            "required": [
+                "vep_cache",
+                "fasta"
+            ],
+            "properties": {
+                "vep_cache": {
+                    "type": "string",
+                    "description": "VEP cache: the directory that holds <species>/<cache_version>_<assembly>/ (passed as --dir_cache), or a .tar.gz of it, which is unpacked first."
+                },
+                "cache_version": {
+                    "type": "integer",
+                    "description": "VEP cache version (--cache_version). Must match the VEP release in the image (113).",
+                    "default": 113
+                },
+                "species": {
+                    "type": "string",
+                    "description": "Species (--species).",
+                    "default": "homo_sapiens"
+                },
+                "assembly": {
+                    "type": "string",
+                    "description": "Genome assembly (--assembly).",
+                    "default": "GRCh38"
+                },
+                "fasta": {
+                    "type": "string",
+                    "description": "Reference FASTA for --fasta (needed by --hgvs). bgzipped or plain; fasta.fai (and fasta.gzi when bgzipped) must sit next to it. chr-prefixed or bare contig names both work."
+                },
+                "plugins_config_file": {
+                    "type": "string",
+                    "description": "Plugins YAML: which plugins run, their commands and data files, column precedence (column_sources) and the group-file rules (group_files). See assets/vep_plugins.yaml.",
+                    "default": "${projectDir}/assets/vep_plugins.yaml",
+                    "format": "file-path"
+                },
+                "buffer_size": {
+                    "type": "integer",
+                    "description": "Variants VEP reads into memory at a time (--buffer_size).",
+                    "default": 5000,
+                    "minimum": 1
+                },
+                "vep_extra_args": {
+                    "type": "string",
+                    "description": "Extra VEP options added to every run, e.g. --pick or --check_existing.",
+                    "default": ""
+                }
+            }
+        },
+        "group_file_options": {
+            "title": "Group files",
+            "type": "object",
+            "description": "BRaVa annotations and SAIGE group files from the merged batches. The rules are the group_files: section of the plugins YAML.",
+            "properties": {
+                "make_group_files": {
+                    "type": "boolean",
+                    "description": "Write <batch>.brava_annotations.tsv, <batch>.saige_group_file.txt and <batch>.dropped_genes.txt for every batch. Needs the everything, loftee, dbnsfp, cadd and spliceai columns for the full rule set.",
+                    "default": false
+                }
+            }
+        },
+        "output_options": {
+            "title": "Output",
+            "type": "object",
+            "description": "Where results go.",
+            "properties": {
+                "outdir": {
+                    "type": "string",
+                    "description": "Output directory.",
+                    "default": "results",
+                    "format": "directory-path"
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "description": "How results are published to outdir.",
+                    "default": "copy",
+                    "enum": [
+                        "copy",
+                        "copyNoFollow",
+                        "link",
+                        "rellink",
+                        "symlink",
+                        "move"
+                    ]
+                }
+            }
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "#/$defs/input_options"
+        },
+        {
+            "$ref": "#/$defs/vep_options"
+        },
+        {
+            "$ref": "#/$defs/group_file_options"
+        },
+        {
+            "$ref": "#/$defs/output_options"
+        }
+    ]
+}
