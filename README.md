@@ -140,6 +140,12 @@ The test data are public release assets of [`pmbb-nf-toolkit-test-data`](https:/
 
 ## Upgrading
 
+From the legacy `pmbb-nf-toolkit-vep` (versions before v1.0.0, now archived as `pmbb-nf-toolkit-vep-legacy`):
+
+- This repository replaced the legacy one under the same name at v1.0.0. Nextflow keeps the old history in its cache, so run `nextflow drop PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep` once before `nextflow run ... -r v1.0.0`.
+- If you ran `nextflow pull` before dropping, the pull fails and leaves merge conflicts in Nextflow's copy; after that every command, `nextflow drop` included, stops with "Project config file is malformed". Delete the copy and run again: `rm -rf ~/.nextflow/assets/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep` (or under `$NXF_HOME/assets/` if you set it).
+- Pin a release with `-r vX.Y.Z`. The legacy tags remain in `pmbb-nf-toolkit-vep-legacy`.
+
 Changes from the `geno_pheno_workbench` VEP pipeline:
 
 | Old | Now |
