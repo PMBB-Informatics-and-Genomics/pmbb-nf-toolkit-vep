@@ -1,0 +1,5 @@
+# Python packages for bin/ (installed with pip into the image's system Python 3.10).
+# Keep in sync with requirements.txt at the repo root (used by the CI pytest job).
+pandas==2.2.3
+numpy==2.2.6
+PyYAML==6.0.2

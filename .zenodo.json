@@ -1,0 +1,35 @@
+{
+  "title": "pmbb-nf-toolkit-vep",
+  "description": "Nextflow pipeline that annotates variants with Ensembl VEP and its plugins (CADD, dbNSFP/REVEL, SpliceAI, LOFTEE, gnomAD, AlphaMissense, ClinVar), runs each plugin per input chunk, joins and merges the results into per-batch annotation tables, and optionally builds BRaVa variant annotations and SAIGE gene-based group files. Part of the PMBB nf-toolkit.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rodriguez, Zachary",
+      "affiliation": "University of Pennsylvania",
+      "orcid": "0000-0002-4591-803X"
+    },
+    {
+      "name": "Penn Medicine BioBank"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "nextflow",
+    "VEP",
+    "Ensembl",
+    "variant annotation",
+    "LOFTEE",
+    "CADD",
+    "SpliceAI",
+    "SAIGE group files",
+    "biobank",
+    "PMBB"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-vep",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

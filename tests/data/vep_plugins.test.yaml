@@ -1,0 +1,47 @@
+# Plugins config for the test profile (conf/test.config). Same layout as assets/vep_plugins.yaml;
+# data files are public release assets of pmbb-nf-toolkit-test-data, read by URL:
+#   CADD, dbNSFP, SpliceAI: syn-vep-plugin-outputs-v1 (synthetic stand-ins, real file formats)
+#   LOFTEE: ref-vep-loftee-v1 (GERP bigWig, ancestral FASTA, loftee.sql cut to the panel)
+plugins:
+  everything:
+    enabled: true
+    command: "--everything"
+  loftee:
+    enabled: true
+    command: "--dir_plugins /opt/loftee --plugin LoF,loftee_path:/opt/loftee,human_ancestor_fa:${LOF_ANC},conservation_file:${LOF_SQL},gerp_bigwig:${LOF_CON}"
+    files:
+      LOF_ANC:
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/ref-vep-loftee-v1/human_ancestor.fa.gz
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/ref-vep-loftee-v1/human_ancestor.fa.gz.fai
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/ref-vep-loftee-v1/human_ancestor.fa.gz.gzi
+      LOF_SQL: https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/ref-vep-loftee-v1/loftee.sql
+      LOF_CON: https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/ref-vep-loftee-v1/gerp_conservation_scores.homo_sapiens.GRCh38.bw
+  cadd:
+    enabled: true
+    command: "--plugin CADD,snv=${CADD_SNV},indels=${CADD_INDELS}"
+    files:
+      CADD_SNV:
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/whole_genome_SNVs.tsv.gz
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/whole_genome_SNVs.tsv.gz.tbi
+      CADD_INDELS:
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/gnomad.genomes.r4.0.indel.tsv.gz
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/gnomad.genomes.r4.0.indel.tsv.gz.tbi
+  dbnsfp:
+    enabled: true
+    command: "--plugin dbNSFP,${DBNSFP_PATH},${DBNSFP_FEATURES}"
+    files:
+      DBNSFP_PATH:
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/dbNSFP4.9a_grch38.gz
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/dbNSFP4.9a_grch38.gz.tbi
+    variables:
+      DBNSFP_FEATURES: "Ensembl_transcriptid,Uniprot_acc,VEP_canonical,LRT_pred,SIFT_pred,MutationTaster_pred,Polyphen2_HDIV_pred,Polyphen2_HVAR_pred,REVEL_score"
+  spliceai:
+    enabled: true
+    command: "--plugin SpliceAI,snv=${SNV_PATH},indel=${INDEL_PATH}"
+    files:
+      SNV_PATH:
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/spliceai_scores.raw.snv.hg38.vcf.gz
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/spliceai_scores.raw.snv.hg38.vcf.gz.tbi
+      INDEL_PATH:
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/spliceai_scores.raw.indel.hg38.vcf.gz
+        - https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-vep-plugin-outputs-v1/spliceai_scores.raw.indel.hg38.vcf.gz.tbi

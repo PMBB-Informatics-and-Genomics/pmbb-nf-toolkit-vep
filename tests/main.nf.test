@@ -1,0 +1,80 @@
+// VEP pipeline tests. Inputs: release assets of pmbb-nf-toolkit-test-data, read by URL
+// (conf/test.config, tests/data/vep_plugins.test.yaml); see tests/README.md.
+// Tests tagged "core" run on every PR; the rest run with the extended-tests label or by hand.
+nextflow_pipeline {
+    name "vep end to end"
+    script "../main.nf"
+
+    test("core: test profile, five chunks x five plugins, two batches, group files") {
+        tag "core"
+        when { params { outdir = "$outputDir" } }
+        then {
+            assert workflow.success
+            def m = new groovy.json.JsonSlurper().parse(file("$outputDir/manifest.json"))
+            assert m.io_standard == 'v0'
+
+            def chunks  = ['1', '2', '10', '19', '22']
+            def plugins = ['everything', 'loftee', 'cadd', 'dbnsfp', 'spliceai']
+            chunks.each { c ->
+                plugins.each { p -> assert file("$outputDir/results_byChunk_byPlugin/chromosome_${c}.${p}.tsv").exists() }
+                assert file("$outputDir/results_byChunk/chromosome_${c}.vep_annotations.tsv").exists()
+            }
+
+            // Every input record (4,527 in syn-vep-input-v1) is in exactly one batch table,
+            // with the columns of every plugin filled in somewhere.
+            def records = [] as Set
+            def filled = [:].withDefault { 0 }
+            def lof = [:].withDefault { 0 }
+            ['panel_a', 'panel_b'].each { b ->
+                def lines = file("$outputDir/results_byBatch/${b}.vep_annotations.tsv").readLines()
+                def header = lines[0].split('\t') as List
+                ['#Uploaded_variation', 'Consequence', 'MANE_SELECT', 'gnomADe_AF', 'LoF', 'CADD_PHRED', 'REVEL_score', 'SpliceAI_pred', 'chromosome', 'bp_location'].each {
+                    assert it in header : "${b}: no ${it} column"
+                }
+                lines.drop(1).each { line ->
+                    def row = [header, line.split('\t', -1) as List].transpose().collectEntries()
+                    records << row['#Uploaded_variation']
+                    ['CADD_PHRED', 'REVEL_score', 'SpliceAI_pred', 'gnomADe_AF'].each { col ->
+                        if (row[col] && row[col] != '-') filled[col]++
+                    }
+                    if (row['LoF'] in ['HC', 'LC']) lof[row['LoF']]++
+                }
+            }
+            assert records.size() == 4527
+            ['CADD_PHRED', 'REVEL_score', 'SpliceAI_pred', 'gnomADe_AF'].each { assert filled[it] > 0 : "no ${it} values" }
+            assert lof['HC'] > 0 && lof['LC'] > 0 : "LOFTEE calls: ${lof}"
+
+            // Group files: every BRaVa label occurs; outputs are deterministic, so snapshot them.
+            def labels = ['panel_a', 'panel_b'].collectMany { b ->
+                file("$outputDir/results_byBatch_groupFiles/${b}.brava_annotations.tsv").readLines().drop(1).collect { it.split('\t', -1)[3] }
+            } as Set
+            assert labels.containsAll(['pLoF', 'damaging_missense', 'other_missense', 'synonymous'])
+            assert snapshot(
+                ['panel_a', 'panel_b'].collectMany { b ->
+                    ['brava_annotations.tsv', 'saige_group_file.txt', 'dropped_genes.txt'].collect { s -> path("$outputDir/results_byBatch_groupFiles/${b}.${s}") }
+                },
+                ['panel_a', 'panel_b'].collect { b -> path("$outputDir/results_byBatch/${b}.vep_annotations.tsv") }
+            ).match()
+        }
+    }
+
+    // Extended: no batches_file (one batch per chunk), only the everything run, no group files.
+    test("defaults: one batch per chunk, everything only") {
+        when {
+            params {
+                outdir              = "$outputDir"
+                batches_file        = null
+                plugins_config_file = "$projectDir/assets/vep_plugins.yaml"
+                make_group_files    = false
+            }
+        }
+        then {
+            assert workflow.success
+            ['1', '2', '10', '19', '22'].each { c ->
+                def f = file("$outputDir/results_byBatch/${c}.vep_annotations.tsv")
+                assert f.exists() && f.readLines().size() > 1
+            }
+            assert !file("$outputDir/results_byBatch_groupFiles").exists()
+        }
+    }
+}

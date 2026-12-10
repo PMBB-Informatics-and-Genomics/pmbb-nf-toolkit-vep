@@ -1,0 +1,23 @@
+{
+    "core: test profile, five chunks x five plugins, two batches, group files": {
+        "content": [
+            [
+                "panel_a.brava_annotations.tsv:md5,83e222f5b264640d890d1f35acef4cc2",
+                "panel_a.saige_group_file.txt:md5,a7063b5bac283f9de87e2c6d4d4f4f99",
+                "panel_a.dropped_genes.txt:md5,6a4a948e6986a41359b9710acda8aea6",
+                "panel_b.brava_annotations.tsv:md5,2345535000edefc9ac0fdbf2307ffa97",
+                "panel_b.saige_group_file.txt:md5,aeb633492577af8b3d85024ec8bf4ff3",
+                "panel_b.dropped_genes.txt:md5,afd5cf3b432b8081b3a71c6f4f9e6922"
+            ],
+            [
+                "panel_a.vep_annotations.tsv:md5,29ebb4e7ff215df96c314ccf304d4b70",
+                "panel_b.vep_annotations.tsv:md5,c98b2eae7e0a2583d9fe9f4317bfb114"
+            ]
+        ],
+        "meta": {
+            "nf-test": "0.9.2",
+            "nextflow": "24.04.3"
+        },
+        "timestamp": "2026-12-09T21:33:12.73634296"
+    }
+}

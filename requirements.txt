@@ -1,0 +1,5 @@
+# Python packages for bin/ (pytest job in CI). Same pins as docker/requirements.txt.
+pandas==2.2.3
+numpy==2.2.6
+PyYAML==6.0.2
+pytest==8.3.4
