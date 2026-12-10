@@ -4,5 +4,5 @@ description: Ensembl VEP 113 with plugins, run per chunk and plugin, merged per 
 image: pennbiobank/vep
 platforms_tested: [local-docker]
 io_standard: v0
-doi: null
-zenodo_concept_id: null
+doi: 10.5281/zenodo.25072356
+zenodo_concept_id: 25072356
